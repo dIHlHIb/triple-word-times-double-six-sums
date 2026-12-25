@@ -1,4 +1,4 @@
-Code and probe data
+Code (including Lean) and probe data
 -------------------
 
 MIT License
@@ -28,7 +28,7 @@ Text
 
 Copyright (c) 2026 dIHlHIb
 
-The article, its LaTeX source and the README are licensed under the
+The article, its LaTeX source, the README and STATUS.md are licensed under the
 Creative Commons Attribution 4.0 International License (CC BY 4.0).
 https://creativecommons.org/licenses/by/4.0/
 
