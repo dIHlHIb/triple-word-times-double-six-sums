@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this work if you use its results, checks or probes."
+title: "Six sums for a triple-word times a double"
+type: software
+authors:
+  - name: "dIHlHIb"
+version: "1.0.0"
+license:
+  - MIT
+  - CC-BY-4.0

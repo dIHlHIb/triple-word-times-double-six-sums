@@ -1,0 +1,315 @@
+% Compile with pdfLaTeX and Latin Modern.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,color}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\pdfinfo{/Title (Six sums for a triple-word times a double) /Author (dIHlHIb)}
+\pagestyle{empty}
+\textwidth=460pt
+\textheight=700pt
+\oddsidemargin=5pt
+\topmargin=-25pt
+\headheight=0pt
+\headsep=0pt
+\footskip=0pt
+\parindent=0pt
+\emergencystretch=14pt
+\newcommand{\R}{\operatorname{RN}}
+\newcommand{\U}{\operatorname{ulp}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\definecolor{accent}{rgb}{0.015,0.36,0.38}
+\definecolor{ink}{rgb}{0.06,0.16,0.24}
+\newcommand{\teal}{\color{accent}}
+\newcommand{\navy}{\color{ink}}
+\newcommand{\head}{\fontsize{17}{20}\selectfont}
+\newcommand{\titleface}{\fontsize{25}{29}\selectfont}
+\newcommand{\kicker}{\fontsize{8.5}{10}\selectfont}
+\newcommand{\bold}{\bfseries}
+\newcommand{\reftext}{\fontsize{9.5}{11.7}\selectfont}
+\newcommand{\decks}{\fontsize{13}{16}\selectfont}
+\newcommand{\linebox}[1]{\hbox to\linewidth{#1}}
+\newcommand{\sect}[1]{\par\vskip 8pt{\navy\head #1\par}\vskip 2pt}
+\newcommand{\lead}[1]{\par{\bold #1}\enspace}
+\newcommand{\thinrule}{{\teal\hrule height .6pt}}
+\newcommand{\startpage}[2]{\vbox to\textheight\bgroup
+  \fontsize{11}{15.2}\selectfont\parskip=6pt
+  \abovedisplayskip=5pt\belowdisplayskip=5pt
+  \abovedisplayshortskip=2pt\belowdisplayshortskip=4pt
+  {\teal\linebox{\kicker NUMERICAL ARITHMETIC\hfil #2}}
+  \vskip 6pt\thinrule\vskip 6pt\def\folio{#1}}
+\newcommand{\finishpage}{\par\vfill\vskip 10pt\thinrule\vskip 7pt
+  \linebox{\kicker TRIPLE-WORD SCALING\hfill dIHlHIb\hfill \folio}\egroup\newpage}
+\begin{document}
+\startpage{1}{OPTIMALITY}
+\vskip 10pt
+{\navy\titleface Six sums for a triple-word times a double\par}
+{\decks dIHlHIb\hfill December 2026\par}
+\vskip 6pt
+\lead{Prior work.}Lauter [1] analyzes a three-sum normalization. In CRlibm [2],
+Mul133 forms a scalar product with a triple-double using four sums after the
+products. Its lower pair is already a rounded sum and its residual. The first
+step of Renormalize3 therefore reproduces this pair. Removing that step
+gives the six sums below with a separately rounded last product. The fused
+prefix also appears in pxfm [3]. We claim no priority for the wiring.
+
+Zhang and Aiken [4] study networks for equal lengths. Kouya [5] explicitly
+specializes multiplication and multiply-add to a scalar in division. Neither
+the equal-length conjectures nor comparisons of normalization passes give a
+minimum for this mixed-length problem. We prove one for a fixed accuracy
+and adjacency target, including a size lower bound with free copying.
+
+\sect{1\quad The optimization problem}
+Use binary floats with $p$ significand bits, unbounded exponents and rounding
+$\R$ to nearest, ties to even. Set $u=2^{-p}$. In the binade
+$2^j\le |a|<2^{j+1}$ put $\U(a)=2u\,2^j$, and put $\U(0)=0$.
+A pair $(a,b)$ is weakly adjacent if $|b|\le\U(a)/2$ and strongly adjacent
+if $\R(a+b)=a$. Strong implies weak. Apply the test to each consecutive pair.
+
+Let $x=(x_0,x_1,x_2)$, let $y$ be one word, and set
+$T=(x_0+x_1+x_2)y$. Write $q_i=x_i y$, $p_i=\R(q_i)$ and $e_i=q_i-p_i$.
+A sum gate returns $s=\R(a+b)$ alone or the pair $S(a,b)=(s,a+b-s)$.
+A fused gate returns only $\R(q_i+a)$. Count gates after product formation.
+The program has fixed wiring. Depth is the longest chain of dependent gates.
+
+\lead{Wire model.}Start with the six product words $p_i,e_i$. Alternatively,
+replace $p_2,e_2$ by one exact $q_2$ usable only in one fused gate.
+Gates consume their operands. There is no copying, negation or other arithmetic.
+
+\lead{Reuse model.}All six words are free. Allow copying, repeated operands,
+zero, free sign changes and any of the three products in any fused gate.
+The wiring may depend on $p$, and the lower bound even allows different signed output selections for different inputs.
+
+\lead{Theorem.}For each $p\ge 8$, the minimum size in either model is six for
+$$ |X+Y+Z-T|\le 14u^3|T|. $$
+In the wire model the minimum depth at any size is five, attained at size six.
+One may choose weak or strong adjacency independently for inputs and outputs.
+The construction works from weak to strong for $p\ge 6$. The computer-assisted
+exclusions allow weak outputs on strong inputs. They apply separately at
+each precision, even to a program designed for binary64 alone.
+
+\lead{Counting convention.}Four of the six gates return an error-free pair.
+The other two need only the rounded word. Here a double refers to one
+$p$-bit word, as in binary64 for $p=53$.
+\finishpage
+
+\startpage{2}{CONSTRUCTION}
+\sect{2\quad The six gates}
+Use the following schedule. The first layer has two independent gates.
+Fuse the product in $G$ into its addition, or use $G=\R(e_1+p_2)$.
+\vskip 6pt
+\def\row#1#2#3{\linebox{\hskip 32pt\hbox to62pt{\teal\bold #1\hfil}
+ \hbox to166pt{$#2$\hfil}$#3$\hfil}\vskip 2pt}
+\row{1}{(B,F)=S(e_0,p_1)}{G=\R(e_1+x_2y)}
+\row{2}{c=\R(F+G)}{}
+\row{3}{(v,w)=S(B,c)}{}
+\row{4}{(X,r)=S(p_0,v)}{}
+\row{5}{(Y,Z)=S(r,w)}{}
+\vskip 3pt
+\lead{Loss before the last three sums.}If $x_0$ or $y$ is zero, every
+word vanishes. Otherwise flip signs and scale by powers of two to put
+$x_0,y$ in $[1,2)$. All operations commute with this normalization.
+Write $P=x_0 y$. We have $|x_1|\le u$, $|x_2|\le u|x_1|$ and
+$|T|\ge P(1-u-u^2)$. The bound on $|e_0|$ is $u$ for $P<2$ and $2u$ otherwise.
+
+Since $uy$ and $u^2y$ are floats, $|p_1|\le uy<2u$ and $|p_2|\le u^2y<2u^2$.
+Thus $|e_1|\le u^2$, $|e_2|\le u^3$, $|G|\le 3u^2$ and the rounding in $G$
+costs at most $2u^3$. Also $|e_0+p_1|<4u$ gives $|F|\le 2u^2$.
+Hence $|c|\le 5u^2$ and its rounding costs at most $4u^3$.
+The remaining pairs preserve their sums, so
+$$ |X+Y+Z-T|\le C u^3|T|/(1-u-u^2),\qquad
+ C=6\ \hbox{with fusion},\quad C=7\ \hbox{otherwise}. $$
+In particular $H=B+c=v+w$ satisfies
+$|H-(e_0+p_1)|\le (3+4u)u^2\le 3.1u^2$.
+
+\sect{3\quad Crossing a rounding midpoint}
+Suppose $v$ is nonzero. Let $a=p_0$, let $a_1$ be its neighbor toward $v$
+and put $d=|a_1-a|$, $s=|v|$. Assume $s<3d/2$, strengthened to $s<5d/4$
+when $v<0$ and $a_1$ is a power of two. Then $\R(X+Y)=X$, and either
+$r=0$ or $|r|\ge |w|$.
+
+Indeed the gap beyond $a_1$ is at least $d$, except in the special case
+where it is $d/2$. Thus $X$ is $a$ or $a_1$. If it stays at $a$, then
+$r=v$ and $Y=\R(v+w)=v$. Otherwise $s\ge d/2$ and $|r|=|s-d|$.
+
+\lead{A move with $s<d$.}Here $\U(v)=ud$ and $|w|\le ud/2$.
+The residual points back and $|r|\ge ud$. If $s=d/2$, the even neighbor
+won the tie. Now $d/2+ud/2$ rounds to $d/2$, so even the largest possible
+$|Y|$ leaves $X$ unchanged. Otherwise $s\ge d/2+ud$, giving
+$|r+w|\le d/2-ud/2$, the predecessor of $d/2$.
+\lead{A move with $s\ge d$.}Now $\U(v)=2ud$, so $|w|\le ud$.
+The smaller half-gap $h$ at $X$ is $d/2$ or $d/4$.
+Both $s-d$ and $h$ are multiples of $2ud$, and $0\le s-d<h$.
+Thus $|r+w|\le h-ud$, a float strictly below either midpoint distance.
+Again $\R(X+Y)=X$, and if $r$ is nonzero then $|r|\ge2ud$.
+
+\finishpage
+
+\startpage{3}{ROUNDING AND QUICK SUMS}
+\sect{4\quad Checking the gap hypotheses}
+If $v=0$, unbounded exponents force $H=w=0$ and there is nothing to check.
+Otherwise $v$ has the sign of $H$. First take $P<2$.
+
+\lead{Near one.}When $p_0=1$ and $v<0$, $d=u$, $e_0\ge0$ and
+$y\le P\le1+u$. The negative correction has $|H|\le u+4.1u^2$,
+so $s<3u/2$. For $p_0=1+2u$ we have $y\le1+3u$, hence
+$|H|\le2u+6.1u^2$ and $s<5u/2$, covering a move down to one.
+
+\lead{Elsewhere below two.}Now $d\ge2u$ and no downward neighbor is a power
+of two. If $y\le2-10u$ then $|H|\le3u-6.9u^2$, below the float $3u-4u^2$.
+Otherwise write $y=2-2ju$, $1\le j\le4$, and $x_0=1+2iu$.
+Since $2i(1-ju)<j$, $i\le2$. The multiple $t=2-2ju+4iu$ of $2u$ satisfies
+$0\le t-P=4iju^2\le32u^2\le u/2$. Thus $1\le t\le2$, $p_0=t$ and
+$|H|\le2u+35.1u^2$. Both cases give $s<3u$.
+
+\lead{At or above two.}For $P\ge2$, $|H|\le4u+1.1u^2$, so $s\le4.5u$.
+This suffices for $d\ge4u$. The only remaining case has $p_0=2$, $v<0$,
+$d=2u$ and $e_0\ge0$. Then $|H|\le2u+1.1u^2$ and $s<3u$.
+This proves high adjacency. Low adjacency follows from $\R(r+w)=Y$.
+
+\sect{5\quad All four quick sums are exact}
+FastTwoSum returns $s=\R(a+b)$ and $\R(b-\R(s-a))$. The standard
+magnitude test $|a|\ge|b|$ (or $a=0$) covers the last two pairs because
+$|v|\le 4.5u<p_0$ and Section 3 treats $(r,w)$.
+If $|a|<|b|$, it suffices that $a$ be a multiple of $\U(b)$ [6].
+On this grid the sum is exact unless it crosses into a larger binade. Then $s-a$ lies
+on that grid and has magnitude at most $|b|+\U(b)$, so is representable.
+For $(e_0,p_1)$, both $x_0$ and $y$ are multiples of $2u$.
+Thus $e_0$ lies on the $4u^2$ product grid, whereas $\U(p_1)\le2u^2$.
+
+Suppose $|B|<|c|$. Put $L=1+u$. Relative rounding gives
+$|F|\le u|B|/(1-u)$ and $|x_1y|\le |p_1|/(1-u)$. Since
+$|e_1|\le u|x_1y|$ and both $|x_2y|$ and $|p_2|$ are at most
+$Lu|x_1y|$, we get $|G|\le Lu(2+u)|x_1y|$ and thus
+$$ |c|\le Lu(|B|+L(2+u)|p_1|)/(1-u). $$
+If $e_0=0$, $F=0$ and we can omit $|B|$ on the right, contradicting $B=p_1$.
+Otherwise $|e_0|\ge4u^2$. Use $|B|<|c|\le5u^2$ in this display. For $|p_1|<2u^2$, monotonicity
+gives $|B|\ge2u^2$ but $|c|<11u^3$.
+For $2u^2\le |p_1|<4u^2$, $B$ is on the $4u^3$ grid and $|c|<16u^3<4u^2$.
+For $|p_1|\ge4u^2$, use the $8u^3$ grid and $|c|\le5u^2$.
+These bounds give
+$\U(c)\le4u^3$ and $\U(c)\le8u^3$, respectively. Rounding preserves
+multiples of a power of two since any coarser grid is nested.
+
+\lead{Scalar cost.}Form each of the first two product pairs with a rounded
+multiply and a fused multiply-add for its residual. With one more fused
+operation for $G$, one addition for $c$ and four quick sums of three
+operations each, the branch-free fused version costs 18 scalar operations.
+\finishpage
+
+\startpage{4}{LOWER BOUND ON SIZE}
+\sect{6\quad One probe forces three output roles}
+A correct network must work on any finite list of legal inputs. Our first is
+$$ x=(3/2,-u/2-3u^2,3u^2/32-u^3/8),\qquad y=2-6u. $$
+Here $T=3-10u-45u^2/16+275u^3/16+3u^4/4$.
+For $8\le p\le17$ take tolerance $14u^3|T|$. For $p\ge18$ allow
+$u^2/128$ on every probe, which covers even $2^{p-9}u^3|T|$ since
+$|T|\le4$. For either tolerance, any acceptable real sum has form
+$3-10u-ku^2$ with $2.5<k<3$ by substitution.
+
+The weak tail is at most $(u+u^2)|X|$, forcing $2\le X<4$.
+Hence $|Y|\le2u$ and $|Z|\le2u^2$. Only $3-8u$ and $3-12u$
+on the $4u$ grid are close enough. The first leaves a deficit larger than
+$2u+2u^2$. Thus $X=3-12u$ and $Y$ is positive. Taking $Y=2u$ also
+requires too large a third word. Below $2u$ the low allowance is at most
+$u^2$, so $Y\le2u-4u^2$ fails too. The only choice is $Y=2u-2u^2$,
+leaving a negative third word within tolerance of $T-X-Y$.
+
+\lead{Why the last adjustment matters.}Keep the first three gates,
+then use $(A,b)=S(p_0,B)$ and $(V,W)=S(b,c)$. This five-gate order
+preserves the error bound. At $p=8$ on the probe above the fused choice gives
+$$ p_0=3-8u,\quad B=-2u,\quad F=-2u^2,\quad G=-191u^2/256,\quad c=-11u^2/4. $$
+The tie gives $A=p_0$ and $b=-2u$. But $V=-2u-4u^2$ violates the
+half-ulp requirement. This example only excludes this particular order.
+
+\sect{7\quad Exhaustion with free reuse}
+The checker verifies every factor and both strong input adjacencies.
+Additional factors are in probes.txt for the ten small precisions and
+in lower.py for the symbolic interval. Each available word is a column
+across all probes. Start with the six product columns and zero. Store a
+set up to a sign on each whole column. At each step take every unordered
+pair, including repetitions, and both relative signs. Keep the rounded
+sum and residual. Also take every column with each exact product and
+both signs, keeping only the rounded word. Oddness of rounding covers
+both overall signs. Copies make a gate adding nothing dispensable.
+Memoize equal sets with equal budget. No order on independent gates is assumed.
+
+\lead{Pruning.}On the first probe alone, forget signs and mark the three
+required magnitudes, allowing the tolerance interval for the third.
+Recursively try the same moves on this set of magnitudes. Stop on finding
+all three roles. With one gate left, one move must cover all missing
+roles simultaneously. Reject a joint prefix only if this relaxed continuation
+is impossible. Every actual continuation projects to one such path, even
+when distinct columns coincide on this probe.
+
+\lead{Acceptance.}At each length from zero to five, require all three roles
+and let each other row independently choose any signed triple from its
+columns. All targets exceed their tolerances, so the tail bound forces the first word positive. Try both signs of the second and point the third along the remainder.
+Test weak adjacency and the exact error. The preliminary cuts allow two
+half-ulps of the high word for the tail and one of the middle word for
+the third, plus tolerance in each test. No joint state passes.
+\finishpage
+
+\startpage{5}{CERTIFICATION AND LIMITS}
+\baselineskip=14.3pt\parskip=4.8pt
+\sect{8\quad Exact arithmetic and depth}
+For $8\le p\le17$ the probe product wires are integers in units $2^{-4p-6}$.
+Round by comparing the discarded bits to half a step and inspecting parity.
+For $p\ge18$ use polynomials in $u$ with coefficients in units of $2^{-32}$.
+Check every product division exactly. No degree is truncated. To sign a
+nonzero polynomial with first term $a u^j$, require $2^{18}|a|$ to exceed
+the sum of the absolute later coefficients. This bounds the tail for the
+entire interval. A failed check aborts the proof.
+
+For a positive rounding argument locate the binade by certified comparisons
+with $h u^j$ and $2h u^j$, $h$ a power of two. The step is $2h u^{j+1}$.
+Check that the leading term divided by the step is an even integer at $p=18$,
+hence at all larger $p$. Divide the tail by this step, verifying both bounds
+on the remainder and its side of the midpoint by the sign test. This gives
+nearest-even rounding for the whole interval. Use oddness for negatives.
+
+\lead{Layers.}For the first probe alone, keep a sorted multiset of wire
+occurrences. In each layer leave the first occurrence idle or pair it with
+any other, then recurse on the remaining unpaired occurrences. Insert both
+outputs only in the next layer. Include empty layers and keep unused residuals.
+For the fused root even allow the formal exact residual when $q_2$ is first
+used. This can only enlarge the search. Depth at most four is equivalent
+to fitting in four layers, since gates can be scheduled by longest dependency.
+\vskip 5pt
+\def\stat#1#2#3#4#5#6{\linebox{\hskip 32pt\hbox to135pt{#1\hfil}%
+ \hbox to44pt{\hfil #2}\hbox to44pt{\hfil #3}\hbox to44pt{\hfil #4}%
+ \hbox to44pt{\hfil #5}\hbox to44pt{\hfil #6}\hfil}\vskip 1.5pt}
+{\teal\stat{Wire states by layer}{1}{2}{3}{4}{5}}
+\stat{Split last product}{4}{10}{28}{62}{94}
+\stat{Fused root}{4}{7}{15}{28}{45}
+\vskip 2pt
+At every precision the first four layers fail the necessary three-word test.
+Layer five passes it. Replacing each layer by just one arbitrary pair gives
+the first success at six gates on this same input. With copying, the symbolic size search visits
+$1,21,287,1419,2743,2686$ joint states at lengths zero through five.
+Run \texttt{python3 -B check.py} for all counts and both six-gate controls.
+
+\lead{Limits.}Hardware operations must match the unbounded model, including
+intermediate differences. Ignore zero signs and exclude special values.
+There is no depth claim with copying, lower bound on scalar instruction count,
+timing claim, or exclusion for extra products or raw input additions.
+
+\lead{Review.}AI systems were used heavily for proofs, code and text.
+An independent AI reviewer re-derived the proofs and wrote fresh checks.
+No human expert or journal has reviewed this work.
+
+\vskip 7pt
+{\teal\linebox{\kicker REFERENCES\hfil}}
+\vskip 2pt
+{\reftext\baselineskip=11.7pt\parskip=2.6pt
+[1] Christoph Quirin Lauter. Basic building blocks for a triple-double intermediate format.
+RR-5702 (2005), corrected version distributed with CRlibm (2009), §3.\par
+[2] Catherine Daramy-Loirat, David Defour, Florent de Dinechin, Matthieu Gallet, Nicolas Gast, Christoph Quirin Lauter and Jean-Michel Muller. CRlibm 1.0beta3 manual, §2.4.7, Algorithm 11 and §2.6, Listings 2.18–19.
+See also triple-double.h, DoMul133 and DoRenormalize3.\par
+[3] Radzivon Bartoshyk. pxfm, triple double module, \texttt{quick\_mult\_f64}, lines 146–154. Links in README.\par
+[4] David K. Zhang and Alex Aiken. High-performance branch-free algorithms for extended-precision floating-point arithmetic. SC ’25. DOI 10.1145/3712285.3759876.\par
+[5] Tomonori Kouya. arXiv:2607.11391v5, Algorithm 2 and §4.3. See also arXiv:2603.14926v2, p. 7.\par
+[6] Yuanyuan Yang, XinYu Lyu, Sida He, Xiliang Lu, Ji Qi and Zhihao Li. On the robustness of double-word addition algorithms. arXiv:2404.05948, Lemma 3.1.\par}
+\finishpage
+\end{document}
