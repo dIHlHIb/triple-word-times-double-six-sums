@@ -36,7 +36,7 @@ For the split version use a rounded `p2 = x2*y` and `G = e1+p2`. The proof expla
 
 Lean 4.19.0 checks the **error bound of the six-gate schedule** for every p ≥ 6 and every weakly adjacent input triple: at most `C u³ |T| / (1-u-u²)`, with C = 6 for the fused order and 7 for the split order. Zero is included. In that proof a two-output gate returns the rounded sum and its exact residual by definition. Lean also checks that the five-gate shortcut of §6 misses weak adjacency at eight bits.
 
-Lean does **not** prove the minimum of six gates or the minimum depth of five layers. It does not prove that the six outputs are adjacent, weakly or strongly, or that the four quick sums are exact. The shortcut example rules out that order alone. [STATUS.md](STATUS.md) goes through the claims one by one.
+Lean also proves that the six gates give strongly adjacent outputs for every p ≥ 6 from weakly adjacent inputs. At p = 8, in the wire model without copying, it proves that no network with at most five gates or at most four layers meets the target. Lean does **not** prove the minimum of six gates or of five layers for other precisions, or the size bound with free copying. The four quick sums and the general lower bounds remain outside this proof. The shortcut example rules out that order alone. [STATUS.md](STATUS.md) goes through the claims one by one.
 
 ```sh
 sh check.sh
@@ -84,4 +84,4 @@ All hardware steps, including differences and product residuals, must agree with
 
 ## Authorship and review
 
-dIHlHIb is the author. AI systems were used heavily in the proofs, programs and text. An independent AI reviewer re-derived the proofs and wrote the checks here. Another AI review compared the Lean statements with the paper, rebuilt the Lean proof and tested stronger statements. No human expert or journal has reviewed the work. Code and probe data are under MIT and text is under CC BY 4.0. See [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff).
+dIHlHIb is the author. AI systems were used heavily in the proofs, programs and text. An independent AI reviewer re-derived the proofs and wrote the checks here. Another AI review compared the Lean statements with the paper, rebuilt the Lean proof and tested stronger statements. An independent AI reader compared the added Lean statements with the text. No human expert or journal has reviewed the work. Code and probe data are under MIT and text is under CC BY 4.0. See [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff).

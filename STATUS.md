@@ -6,9 +6,9 @@
 |---|---|
 | §2 total error, both orders | **PROVED in full** by `Six.relative_error` for every p ≥ 6, including either zero case. C is 6 with fusion and 7 without. This implies the requested coefficient 14. |
 | §2 schedule and intermediate loss bounds | **PROVED in part**. `conservation` identifies the exact signed losses. `absolute` bounds them on a normalized grid, without all the paper's sharper intermediate estimates. |
-| §§3–5 strong outputs, directional gaps, grid tests, four FastTwoSums and 18-operation implementation | **NOT covered**. No conclusion even of weak output adjacency for the six gates. |
-| §6 at eight bits the fused shortcut fails weak adjacency | **PROVED in full** for the stated failure by `Six.five_gate_probe`. It proves the two strong input tests and A,V values. **PROVED in part** for the worked calculation as a whole. It omits separate input word tests, accuracy and the list of intermediate values. |
-| §§1,6–8 general forced roles, minimum six in both models and five layers for consuming wires | **NOT covered**. No proof of the search, its symbolic interval, tolerance strengthening, counts, positive controls or implementation tests. |
+| §§3–5 strong outputs, directional gaps, grid tests, four FastTwoSums and 18-operation implementation | **PROVED in part**. Six.adjacent proves all three words and both strong adjacencies from p ≥ 6. The proof uses a competing midpoint and verifies directional bounds. The four quick sums and instruction count are still outside Lean. |
+| §6 at eight bits the fused shortcut fails weak adjacency | **PROVED in full** for the stated failure by `Six.five_gate_probe`. It proves the two strong input tests and A,V values. **PROVED in part** for the worked calculation as a whole. Wire.legal now includes all input word tests. The shortcut accuracy and list of intermediate values remain outside that calculation. |
+| §§1,6–8 general forced roles, minimum six in both models and five layers for consuming wires | **PROVED in part**. Six.forceProbe gives forced roles from the polynomial target, including the relaxed tolerance. Wire.wireEight checks the consuming-wire exclusions at eight bits. There is no general search proof, symbolic interval replay, verification of counts, full positive controls or implementation tests. |
 
 ## Reading the statements
 
@@ -27,3 +27,15 @@ temporary directory, prints the axiom reports and removes its files. The only ax
 `Classical.choice` and `Quot.sound`. No theorem uses `Lean.ofReduceBool` or `native_decide`: finite cases are
 evaluated by the kernel. The `#eval` lines are diagnostics and prove nothing. The Lean sources and the shell script are
 MIT licensed. This guide is CC BY 4.0.
+
+## Scope of the later Lean files
+
+The unchanged paper's computer-assisted results are now checked in Lean
+for the eight-bit wire search and the first probe's three necessary roles
+as described in [lean/README](lean/README.md). The weak-output test uses
+the actual adjacency predicate. The general legal-factor proof, exclusion
+at p ≥ 9, free-reuse search and connection to an external circuit language
+are open. Both zero cases are included in the strong output theorem.
+
+
+Author dIHlHIb. Extensive AI assistance. No human expert or journal review.
